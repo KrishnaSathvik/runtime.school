@@ -7,7 +7,7 @@ import { useHydrated, useLearning } from "@/lib/learning-state";
 
 /**
  * The hub's main button. The server (and a first visit) offers the first lesson or question; once saved progress
- * has loaded, someone who has started gets their next unfinished one instead.
+ * has loaded, the button goes wherever the learner's next step is, and says "Continue" when that isn't the start.
  */
 export function ContinueButton({ resume, href, startHref, startLabel }: { resume: boolean; href: string; startHref: string; startLabel: string }) {
   return (
@@ -19,8 +19,8 @@ export function ContinueButton({ resume, href, startHref, startLabel }: { resume
 
 export function SqlContinue({ kind, startHref, startLabel }: { kind: "learn" | "practice"; startHref: string; startLabel: string }) {
   const ready = useHydrated();
+  // rtSectionHrefs already knows the last lesson or question opened, even one with only a draft and no check yet.
   const href = useLearning((s) => rtSectionHrefs(s)[kind]);
-  const started = useLearning((s) => Object.keys(kind === "learn" ? s.stats : s.questions).length > 0);
-  return <ContinueButton resume={ready && started} href={href} startHref={startHref} startLabel={startLabel} />;
+  return <ContinueButton resume={ready && href !== startHref} href={href} startHref={startHref} startLabel={startLabel} />;
 }
 

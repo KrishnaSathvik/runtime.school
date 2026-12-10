@@ -8,9 +8,10 @@ import { usePy2, usePy2Ready } from "@/lib/python-progress-v2";
 export function PythonContinue(props: { startHref: string; startLabel: string } & ({ kind: "learn"; steps: PyLessonStep[] } | { kind: "practice"; steps: PyQuestionStep[] })) {
   const { kind, startHref, startLabel } = props;
   const ready = usePy2Ready();
-  const started = usePy2((s) => Object.keys(kind === "learn" ? s.lessons : s.questions).length > 0);
-  const resume = ready && started;
+  // Re-render when progress changes; the next step itself comes from the last lesson or question opened.
+  usePy2((s) => (kind === "learn" ? s.lessons : s.questions));
+  usePy2((s) => s.last);
   const s = usePy2.getState();
-  const next = !resume ? undefined : props.kind === "learn" ? nextLessonHref(s, props.steps) : nextQuestionHref(s, props.steps);
-  return <ContinueButton resume={resume && !!next} href={next ?? startHref} startHref={startHref} startLabel={startLabel} />;
+  const next = !ready ? undefined : props.kind === "learn" ? nextLessonHref(s, props.steps) : nextQuestionHref(s, props.steps);
+  return <ContinueButton resume={!!next && next !== startHref} href={next ?? startHref} startHref={startHref} startLabel={startLabel} />;
 }
