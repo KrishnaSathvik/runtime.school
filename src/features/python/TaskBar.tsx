@@ -71,13 +71,14 @@ export function TaskBar({
         <span className="push" />
         <Pager prev={prev} next={next} />
       </div>
-      {/* Always rendered, hidden until opened: the links are in the server HTML, so search engines reach every page in the course. */}
+      {/* The list is built only while the drawer is open. Search engines reach every page from the /python and
+          /python/practice lists and the sitemap, so each page's own HTML stays about its lesson or question. */}
       <div className="rx-drawer p2-drawer" role="dialog" aria-label={label} hidden={!open}>
           <div className="rx-drawer-head">
             <span className="rx-small" style={{ flex: 1, margin: 0 }}>{heading}</span>
             <button type="button" className="rx-btn ghost" onClick={() => setOpen(false)} aria-label="Close list"><X size={14} /></button>
           </div>
-          <ol ref={listRef}>
+          {open && <ol ref={listRef}>
             {sections.map(({ label: name, items }) => (
               <li key={`${items[0].n}-${name}`}>
                 <p className="rx-drawer-group mono">{byLevel ? `${name} · ${items.length}` : name}</p>
@@ -94,7 +95,7 @@ export function TaskBar({
                 </ul>
               </li>
             ))}
-          </ol>
+          </ol>}
       </div>
       {children}
     </div>

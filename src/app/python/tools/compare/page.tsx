@@ -1,24 +1,15 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { pyLessonHref, visibleLessons } from "@/content/python-v2/content";
 import { COMPARISONS } from "@/content/python-v2/tools/compare";
-import { Comparator, type LessonLink } from "@/features/python/Comparator";
+import { Comparator } from "@/features/python/Comparator";
+import { compareLessonLinks } from "@/features/python/compare-lessons";
 import { pythonRunnerEnabled } from "@/platform/python-runner";
-import { pyToolMetadata } from "@/platform/python-seo";
+import { pyCompareMetadata } from "@/platform/python-seo";
 
-export const metadata: Metadata = pyToolMetadata.compare;
+// Opens the first comparison; that comparison's own page is the canonical one. Old ?c= links redirect (next.config.ts).
+export const metadata: Metadata = pyCompareMetadata();
 
 export default function Page() {
   if (!pythonRunnerEnabled()) notFound();
-  // Only the lessons a learner can open are linked; resolved here so the course never ships to this page.
-  const wanted = new Set(COMPARISONS.flatMap((c) => c.lessons));
-  const lessons: Record<string, LessonLink> = Object.fromEntries(
-    visibleLessons().filter((l) => wanted.has(l.id)).map((l) => [l.id, { title: l.title, href: pyLessonHref(l.slug) }]),
-  );
-  return (
-    <Suspense>
-      <Comparator lessons={lessons} />
-    </Suspense>
-  );
+  return <Comparator id={COMPARISONS[0].id} lessons={compareLessonLinks()} />;
 }

@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { COMPARE_CATEGORIES, COMPARISONS, comparisonById, type PyComparison } from "@/content/python-v2/tools/compare";
 import { mountsFor, pyManifests } from "@/content/python-v2/datasets";
-import { PY_COMPARE_HREF } from "@/content/python-v2/paths";
+import { pyCompareHref } from "@/content/python-v2/paths";
 import { toolDataset } from "@/content/python-v2/tools/friendly";
 import { preloadMounts, preloadPython, runPython, type PyRunResult } from "@/engine/python/client";
 import { Select } from "@/features/rt/Select";
@@ -38,16 +38,16 @@ function useApproachDrafts(c: PyComparison) {
  * T05 Compare Approaches, laid out like SQL Compare Syntax: choose a topic and a comparison on the left and read what
  * differs and when to use each; every approach is on the right, runs on the same input, and shows its real output.
  */
-export function Comparator({ lessons }: { lessons: Record<string, LessonLink> }) {
-  const params = useSearchParams();
+/** Each comparison has its own address (/python/tools/compare/<id>), so the page is in the server HTML and can be indexed. */
+export function Comparator({ id, lessons }: { id: string; lessons: Record<string, LessonLink> }) {
   const router = useRouter();
-  const c: PyComparison = comparisonById(params.get("c") ?? params.get("concept")) ?? COMPARISONS[0];
+  const c: PyComparison = comparisonById(id) ?? COMPARISONS[0];
   const drafts = useApproachDrafts(c);
   const mounts = useMemo(() => (c.data ? mountsFor(pyManifests[c.data.dataset].editions[c.data.size ?? "starter"].ref, c.data.files) : []), [c]);
   const [runs, setRuns] = useState<{ id: string; results: (PyRunResult | null)[] }>({ id: c.id, results: [] });
   const [busy, setBusy] = useState<number | null>(null);
   const autoRan = useRef<string | null>(null);
-  const go = (id: string) => router.replace(`${PY_COMPARE_HREF}?c=${id}`, { scroll: false });
+  const go = (next: string) => router.replace(pyCompareHref(next), { scroll: false });
 
   // Each run gets a token; a newer run (another comparison opened, Run pressed again) supersedes older ones,
   // so a stale run never overwrites the busy state or results of the current one.
@@ -141,7 +141,7 @@ export function Comparator({ lessons }: { lessons: Record<string, LessonLink> })
               </>
             )}
             <p className="rx-label">related comparisons</p>
-            <p className="rx-prose" style={{ marginTop: 0, fontSize: 15 }}>{c.related.map((id, i) => <span key={id}>{i ? " · " : ""}<Link href={`${PY_COMPARE_HREF}?c=${id}`} scroll={false}>{comparisonById(id)!.title}</Link></span>)}</p>
+            <p className="rx-prose" style={{ marginTop: 0, fontSize: 15 }}>{c.related.map((id, i) => <span key={id}>{i ? " · " : ""}<Link href={pyCompareHref(id)} scroll={false}>{comparisonById(id)!.title}</Link></span>)}</p>
           </article>
 
           <section className="rx-work rx-lesson-work py-stack" aria-label="Approaches">

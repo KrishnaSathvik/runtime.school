@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PythonPracticeEntry } from "@/features/python/Entry";
+import { PythonPracticeHub } from "@/features/python/Hubs";
 import { pythonRunnerEnabled } from "@/platform/python-runner";
 import { pyEntryMetadata } from "@/platform/python-seo";
 
 export const metadata: Metadata = pyEntryMetadata("practice");
 
-/** Practice: opens the next unsolved question, like SQL. */
+/** Practice: every question, with a button to the next unsolved one. */
 export default function Page() {
   if (!pythonRunnerEnabled()) notFound();
-  return <PythonPracticeEntry />;
+  return <PythonPracticeHub />;
 }

@@ -326,13 +326,14 @@ function LessonBar({ lessonId }: { lessonId: number }) {
           next={next !== undefined ? { href: sqlLessonHref(next), label: getLesson(next)?.title ?? "" } : null}
         />
       </div>
-      {/* Always rendered, hidden until opened: the links are in the server HTML, so search engines reach every lesson. */}
+      {/* The list is built only while the drawer is open. Search engines reach every lesson from /sql and the sitemap,
+          so each lesson's own HTML stays about that lesson. */}
       <div className="rx-drawer" role="dialog" aria-label="All lessons" hidden={!open}>
           <div className="rx-drawer-head">
             <span className="rx-small" style={{ flex: 1, margin: 0 }}>Course lessons</span>
             <button type="button" className="rx-btn ghost" onClick={() => setOpen(false)} aria-label="Close list"><X size={14} /></button>
           </div>
-          <ol ref={listRef}>
+          {open && <ol ref={listRef}>
             {bySection.map(({ label, items }) => (
               <li key={`${items[0].i}-${label}`}>
                 <p className="rx-drawer-group mono">{label}</p>
@@ -348,7 +349,7 @@ function LessonBar({ lessonId }: { lessonId: number }) {
                 </ul>
               </li>
             ))}
-          </ol>
+          </ol>}
       </div>
     </div>
   );

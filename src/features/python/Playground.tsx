@@ -92,7 +92,27 @@ export function Playground() {
   if (!ws || !active) {
     return (
       <Shell subject="python" section="tools" path={[{ label: "python", href: "/python" }, { label: "playground" }]} status={status}>
-        <div className="rx-task rx-lesson"><p className="rx-small" role="status" style={{ padding: 28 }}>Loading your workspace…</p></div>
+        {/* Saved files load in the browser. Until then the page says what the Playground is and what it starts from,
+            so the server HTML has real content rather than only a loading line. */}
+        <div className="rx-page rx-hub">
+          <h1 className="rx-title">Python Playground</h1>
+          <p className="rx-lead">
+            Write and run Python in your browser, across several files, with real datasets under data/. Nothing is graded.
+            Libraries load from your imports: {AVAILABLE_LIBRARIES.join(", ")}.
+          </p>
+          <p className="rx-small" role="status">Loading your workspace…</p>
+          {STARTER_GROUPS.map((g) => {
+            const items = STARTERS.filter((x) => x.group === g);
+            return items.length > 0 && (
+              <section key={g} aria-label={g}>
+                <h2 className="rx-hub-h">{g}</h2>
+                <ul className="rx-hub-list rx-hub-plain">
+                  {items.map((x) => <li key={x.id}><span className="t">{x.title}<span className="meta">{x.summary}</span></span></li>)}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
       </Shell>
     );
   }

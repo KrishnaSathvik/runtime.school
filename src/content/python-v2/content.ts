@@ -159,4 +159,4 @@ export function visibleProjects(dev?: boolean) {
     .filter((p) => p.milestones.length > 0);
 }
 
-export { pyLessonHref, pyQuestionHref, pyProjectHref, pyDatasetHref, PY_PLAYGROUND_HREF, PY_DATASETS_HREF, PY_DBLAB_HREF, PY_PERF_HREF, PY_COMPARE_HREF } from "./paths";
+export { pyLessonHref, pyQuestionHref, pyProjectHref, pyDatasetHref, pyCompareHref, PY_PLAYGROUND_HREF, PY_DATASETS_HREF, PY_DBLAB_HREF, PY_PERF_HREF, PY_COMPARE_HREF } from "./paths";

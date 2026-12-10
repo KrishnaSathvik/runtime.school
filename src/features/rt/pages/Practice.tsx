@@ -5,8 +5,7 @@ import { preloadDatabase } from "@/engine/sql-client";
 import { parseSchemaDetailed } from "@/engine/explain";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Eye, Lightbulb, List, RotateCcw, X } from "lucide-react";
 import { getLesson, isBlankSql } from "@/content";
 import {
@@ -20,7 +19,6 @@ import {
   topicLabel,
 } from "@/content/question-bank";
 import { PredictionWorkspace } from "@/features/practice/PredictionWorkspace";
-import { rtSectionHrefs } from "@/features/rt/entry";
 import { questionStatus, useHydrated, useLearning } from "@/lib/learning-state";
 import inputPreviews from "@/content/question-bank/input-previews.json";
 import { learningDataset, type DatasetPreview } from "@/data/datasets/learning";
@@ -37,24 +35,6 @@ import { SqlCode } from "../SqlCode";
 import { sqlLessonHref } from "@/platform/sql-lesson-href";
 import { PracticeIndex } from "../PracticeIndex";
 import { revealRange } from "../reveal";
-
-/** /sql/practice: pick up where you left off, or find a question by topic, difficulty or status. */
-export function PracticeEntry() {
-  const router = useRouter();
-  const ready = useHydrated();
-  const done = useRef(false);
-  useLayoutEffect(() => {
-    // Redirect once; later store updates must not navigate again.
-    if (!ready || done.current) return;
-    done.current = true;
-    router.replace(rtSectionHrefs(useLearning.getState()).practice);
-  }, [ready, router]);
-  return (
-    <Shell path={[{ label: "sql", href: "/sql" }, { label: "practice" }]} section="practice">
-      <div className="rx-page" aria-busy="true" aria-label="Opening your next question" />
-    </Shell>
-  );
-}
 
 /** One practice question as a focused task: brief and data on the left, editor and checks on the right. */
 export function PracticeTask({ slug }: { slug: string }) {
@@ -144,13 +124,14 @@ export function PracticeTask({ slug }: { slug: string }) {
           />
         </div>
 
-        {/* Always rendered, hidden until opened: the links are in the server HTML, so search engines reach every question. */}
+        {/* The list is built only while the drawer is open. Search engines reach every question from /sql/practice and
+            the sitemap, so each question's own HTML stays about that question. */}
         <div className="rx-drawer" role="dialog" aria-label="All questions" hidden={!listOpen}>
           <div className="rx-drawer-head">
             <span className="rx-small" style={{ flex: 1, margin: 0 }}>Practice questions</span>
             <button type="button" className="rx-btn ghost" onClick={() => setListOpen(false)} aria-label="Close list"><X size={14} /></button>
           </div>
-          <PracticeIndex compact currentId={q.id} onPick={() => setListOpen(false)} />
+          {listOpen && <PracticeIndex compact currentId={q.id} onPick={() => setListOpen(false)} />}
         </div>
 
         <div className="rx-task-split">
