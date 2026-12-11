@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { Lesson } from "@/features/rt/pages/Lesson";
 import { courseJsonLd, lessonIds, lessonMetadata } from "@/platform/seo";
 import { slugForLessonId } from "@/platform/sql-slugs";
-import { resolveSqlLessonParam } from "@/platform/sql-lesson-href";
+import { resolveSqlLessonParam, sqlLessonHref } from "@/platform/sql-lesson-href";
 
 type Props = { params: Promise<{ id: string }> };
 
+/** Only the title addresses are built. A numbered address (/sql/lesson/3) moves permanently to its title address. */
 export function generateStaticParams() {
-  return lessonIds().flatMap((id) => {
-    const slug = slugForLessonId(id);
-    return slug ? [{ id: slug }, { id: String(id) }] : [{ id: String(id) }];
-  });
+  return lessonIds().map((id) => ({ id: slugForLessonId(id) ?? String(id) }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -21,8 +19,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function Page({ params }: Props) {
-  const lessonId = resolveSqlLessonParam((await params).id);
+  const param = (await params).id;
+  const lessonId = resolveSqlLessonParam(param);
   if (lessonId === undefined || !lessonMetadata(lessonId)) notFound();
+  // next.config.ts redirects these already; this covers a lesson added since that list was built.
+  if (sqlLessonHref(lessonId) !== `/sql/lesson/${param}`) permanentRedirect(sqlLessonHref(lessonId));
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd()) }} />

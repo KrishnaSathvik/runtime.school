@@ -267,9 +267,25 @@ export function ProjectWorkspace({ project }: { project: Project }) {
   const started = (Number.isInteger(last) && last > 0) || workStageList.some((_, k) => stageDone[project.stages.findIndex(x => x.id === workStageList[k]!.id)]);
   const resumeRaw = Number.isInteger(last) && last > 0 && last < project.stages.length ? last : Math.max(firstWorkIndex, stageDone.findIndex((d, i) => i >= firstWorkIndex && !d));
   const resumeAt = project.stages[resumeRaw]?.type === "orientation" ? firstWorkIndex : resumeRaw;
-  // The overview and the review use the shared frame's page, as in Python and PySpark; the stages keep SQL's workspace.
-  const frame = hydrated && (isBrief || isReview);
   const openReview = () => go(reportIndex >= 0 ? reportIndex : workEnd);
+  // Before saved progress loads, the server HTML still shows the whole brief (task, steps, data), so the page has
+  // real content for search engines and a first paint, without the buttons that need that progress.
+  const briefView = (live: boolean) => <ProjectOverview
+        banner={live && complete ? <div className="p2-complete"><b>Project complete</b><p>You finished the analysis and the final report. Look back over the project, or download your report.</p><div className="p2-complete-acts"><button type="button" className="p2-btn primary" onClick={openReview}>Review the project <ArrowRight size={14} aria-hidden="true" /></button></div></div> : undefined}
+        task={<p>{overview?.task ?? `${project.brief.who} ${project.brief.situation}`}</p>}
+        started={started}
+        onStart={live ? () => go(started ? resumeAt : firstWorkIndex) : undefined}
+        outputs={overview?.produce ?? [{ name: "Final report", about: project.brief.deliverable }]}
+        steps={frameSteps}
+        data={<p className="pf-text">{project.brief.data}</p>}
+        tables={<ProjectTableCards datasetId={project.datasetId} names={project.relevantTables} />}
+        relationships={<ProjectRelationshipLines datasetId={project.datasetId} names={project.relevantTables} />}
+        problems={overview?.problems ?? []}
+        preparation={(overview?.preparation ?? []).flatMap(slug => { const l = sqlLessonLink(slug); return l ? [l] : []; })}
+        preparationSide="left"
+      />;
+  // The overview and the review use the shared frame's page, as in Python and PySpark; the stages keep SQL's workspace.
+  const frame = !hydrated || isBrief || isReview;
   return <Shell path={[{ label: "sql" }, { label: "projects", href: SQL_PROJECTS_LIBRARY_HREF }]} section="projects">
     <div className={frame ? "p2 pf-sql" : `rx-task rx-project project-contract pf-project${needsSql && hydrated ? " workspace-bounded" : ""}`}>
       <header className={frame ? "p2-project-head" : "p2 p2-project-head pf-sql-head"}>
@@ -279,7 +295,7 @@ export function ProjectWorkspace({ project }: { project: Project }) {
         {saveFailed && <span className="rx-small" role="alert">Couldn’t save changes · <button className="rx-btn ghost" onClick={() => setDraft(positionKey, String(stageIndex))}>Retry</button></span>}
       </header>
       {hydrated && !isBrief && <div className="pf-bar"><ProjectStepBar steps={frameSteps} current={isReview ? "review" : stage.id} onOverview={() => go(0)} onReview={openReview} /></div>}
-      {!hydrated ? <p role="status">Loading your project…</p> : isReview ? <ProjectReview
+      {!hydrated ? <><p role="status" className="sr-only">Loading your project…</p>{briefView(false)}</> : isReview ? <ProjectReview
         complete={complete}
         finishedOn={complete && collected.length ? shortDate(collected.map(f => f.savedAt).sort().at(-1)!) : undefined}
         actions={<>
@@ -375,20 +391,7 @@ export function ProjectWorkspace({ project }: { project: Project }) {
           {notice && <p role="status">{notice}</p>}{collected.length > 0 && <button className="rx-btn ghost" onClick={() => setPanel("findings")}>View saved findings</button>}{checkedStep ? null : continuation}
         </></section>
       </div>
-      </> : isBrief ? <ProjectOverview
-        banner={complete ? <div className="p2-complete"><b>Project complete</b><p>You finished the analysis and the final report. Look back over the project, or download your report.</p><div className="p2-complete-acts"><button type="button" className="p2-btn primary" onClick={openReview}>Review the project <ArrowRight size={14} aria-hidden="true" /></button></div></div> : undefined}
-        task={<p>{overview?.task ?? `${project.brief.who} ${project.brief.situation}`}</p>}
-        started={started}
-        onStart={() => go(started ? resumeAt : firstWorkIndex)}
-        outputs={overview?.produce ?? [{ name: "Final report", about: project.brief.deliverable }]}
-        steps={frameSteps}
-        data={<p className="pf-text">{project.brief.data}</p>}
-        tables={<ProjectTableCards datasetId={project.datasetId} names={project.relevantTables} />}
-        relationships={<ProjectRelationshipLines datasetId={project.datasetId} names={project.relevantTables} />}
-        problems={overview?.problems ?? []}
-        preparation={(overview?.preparation ?? []).flatMap(slug => { const l = sqlLessonLink(slug); return l ? [l] : []; })}
-        preparationSide="left"
-      /> : <article className="rx-project-page">
+      </> : isBrief ? briefView(true) : <article className="rx-project-page">
         {/* Fallback for a deep link to understand-data: bounce to the first coding step. */}
         <h2 className="project-page-title">{stage.title}</h2>
         <p>{stage.investigation}</p>

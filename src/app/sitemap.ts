@@ -14,17 +14,20 @@ const BASE = SITE_URL;
  * Canonical public pages. Guided milestone project URLs are retired;
  * Projects are the catalog under /sql/projects and /sql/projects/<id>.
  * Python pages are listed only where Python is switched on (platform/python-runner.ts).
+ *
+ * No lastModified: pages have no real per-page edit date, and stamping every URL with the build time on each deploy
+ * teaches Google to ignore the field. An honest omission is better than a date that's always "now".
  */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const entry = (path: string, priority: number, changeFrequency: "weekly" | "monthly" = "monthly") => ({
     url: `${BASE}${path}`,
-    lastModified: now,
     changeFrequency,
     priority,
   });
   return [
     entry("", 1, "weekly"),
+    entry("/sql", 0.9, "weekly"),
+    entry("/sql/practice", 0.8, "weekly"),
     entry("/sql/projects", 0.8, "weekly"),
     ...lessonIds().map((id, i) => entry(sqlLessonHref(id), i === 0 ? 0.9 : 0.7)),
     ...practiceSlugs().map((slug) => entry(`/sql/practice/${slug}`, 0.6)),

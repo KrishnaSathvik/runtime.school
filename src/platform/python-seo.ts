@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { pyRegistry } from "@/content/python-v2/registry";
-import { PY_COMPARE_HREF, PY_DBLAB_HREF, PY_PERF_HREF, PY_PLAYGROUND_HREF, pyDatasetHref, pyLessonHref, pyProjectHref, pyQuestionHref, visibleLessons, visibleProjects, visibleQuestions } from "@/content/python-v2/content";
+import { PY_DBLAB_HREF, PY_PERF_HREF, PY_PLAYGROUND_HREF, pyCompareHref, pyDatasetHref, pyLessonHref, pyProjectHref, pyQuestionHref, visibleLessons, visibleProjects, visibleQuestions } from "@/content/python-v2/content";
 import { toolDataset, toolDatasets } from "@/content/python-v2/tools/friendly";
+import { COMPARISONS, comparisonById } from "@/content/python-v2/tools/compare";
 import { BRAND_NAME, SITE_URL } from "@/platform/brand";
 
 /** Search-engine metadata for the public Python pages (/python/…). One canonical URL per page, like SQL's seo.ts. */
@@ -74,36 +75,45 @@ export const pyToolMetadata = {
   playground: page("Python Playground", "Write and run Python in your browser: several files, real datasets under data/, and pandas, NumPy, Matplotlib and more loaded from your imports. Nothing is graded.", PY_PLAYGROUND_HREF, SHARE.playground),
   databaseLab: page("Python Database Lab", "Query and change a real SQLite database from Python with sqlite3: transactions, indexes and query plans, on a copy you can reset.", PY_DBLAB_HREF, SHARE.lab),
   performanceLab: page("Python Performance Lab", "Time two ways of writing the same Python on the same input, check they agree, and see which is faster and why.", PY_PERF_HREF, SHARE.performance),
-  compare: page("Compare Python Approaches", "The same problem solved different ways in Python, run on the same input, with what really differs and when to use each.", PY_COMPARE_HREF, SHARE.compare),
   projects: page("Python Projects", "Build real Python programs one milestone at a time: shopping carts, data pipelines, API clients and more, checked as you go.", "/python/projects", SHARE.projects),
 };
 
 /**
- * Pages that only open the learner's next step. A new visitor (and a crawler) lands on the first lesson or question,
- * so that page is the canonical one, as on SQL.
+ * One comparison per page (/python/tools/compare/<id>). The plain Compare page opens the first comparison, so its
+ * canonical is that comparison's own page.
  */
+export function pyCompareMetadata(id?: string): Metadata {
+  const c = id ? comparisonById(id) : COMPARISONS[0];
+  if (!c) return pyMissing("Comparison not found");
+  const ways = c.approaches.length === 2 ? "two ways" : `${c.approaches.length} ways`;
+  return page(`${c.title} — Compare Python approaches`, `${plain(c.problem)} The same Python problem solved ${ways}, run on the same input, with what really differs and when to use each.`, pyCompareHref(c.id), SHARE.compare);
+}
+
+/** The Learn and Practice hubs list the whole course, so each one is its own canonical page. */
 export function pyEntryMetadata(kind: "learn" | "practice"): Metadata {
-  const first = kind === "learn" ? visibleLessons()[0] : visibleQuestions()[0];
-  const base = kind === "learn"
-    ? { title: "Python", description: "Learn Python by writing real programs that run in your browser: lessons, practice questions and projects." }
-    : { title: "Python practice", description: "Python practice questions: write the code, run it in your browser and check it instantly." };
-  const path = kind === "learn" ? "/python" : "/python/practice";
-  return {
-    ...base,
-    ...(first ? { alternates: { canonical: kind === "learn" ? pyLessonHref(first.slug) : pyQuestionHref(first.slug) } } : {}),
-    ...share(base.title, base.description, path, kind === "learn" ? SHARE.python : SHARE.practice),
-  };
+  return kind === "learn"
+    ? page(
+        "Learn Python",
+        `Learn Python in ${visibleLessons().length} lessons that run real code in your browser: variables, loops, functions, files, pandas and NumPy, with challenges as you go.`,
+        "/python",
+        SHARE.python,
+      )
+    : page(
+        "Python practice questions",
+        `${visibleQuestions().length} Python practice questions, easy to hard. Write the code, run it in your browser and check it instantly.`,
+        "/python/practice",
+        SHARE.practice,
+      );
 }
 
 /** schema.org data for the Python course, embedded on lesson pages. */
 export function pyCourseJsonLd() {
-  const first = visibleLessons()[0];
   return {
     "@context": "https://schema.org",
     "@type": "Course",
     name: "Python",
     description: "Learn Python by writing real programs: lessons, practice questions and projects that run in your browser.",
-    url: `${SITE_URL}${first ? pyLessonHref(first.slug) : "/python"}`,
+    url: `${SITE_URL}/python`,
     provider: { "@type": "Organization", name: BRAND_NAME, url: SITE_URL },
     isAccessibleForFree: true,
     inLanguage: "en",
@@ -115,6 +125,8 @@ export function pyCourseJsonLd() {
 /** Every indexable Python page, for the sitemap. */
 export function pySitemapPaths(): { path: string; priority: number }[] {
   return [
+    { path: "/python", priority: 0.9 },
+    { path: "/python/practice", priority: 0.8 },
     ...visibleLessons().map((l, i) => ({ path: pyLessonHref(l.slug), priority: i === 0 ? 0.9 : 0.7 })),
     ...visibleQuestions().map((q) => ({ path: pyQuestionHref(q.slug), priority: 0.6 })),
     { path: "/python/projects", priority: 0.8 },
@@ -124,6 +136,6 @@ export function pySitemapPaths(): { path: string; priority: number }[] {
     ...toolDatasets.slice(1).map((d) => ({ path: pyDatasetHref(d.id), priority: 0.4 })),
     { path: PY_DBLAB_HREF, priority: 0.5 },
     { path: PY_PERF_HREF, priority: 0.5 },
-    { path: PY_COMPARE_HREF, priority: 0.5 },
+    ...COMPARISONS.map((c) => ({ path: pyCompareHref(c.id), priority: 0.4 })),
   ];
 }

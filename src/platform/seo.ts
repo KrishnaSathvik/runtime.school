@@ -39,13 +39,20 @@ function page(title: string, description: string, path: string, image: ShareCard
   };
 }
 
-/**
- * Pages that only open the learner's next step. A new visitor (and a crawler) lands on the first lesson or
- * question, so that page is the canonical one; a noindex here made Search Console flag the hub as excluded.
- */
+/** The Learn and Practice hubs list the whole course, so each one is its own canonical page. */
 export const entryPages = {
-  learn: { alternates: { canonical: sqlLessonHref(courseOrder[0]) } } satisfies Metadata,
-  practice: { alternates: { canonical: `/sql/practice/${bankQuestions[0].slug}` } } satisfies Metadata,
+  learn: page(
+    "Learn SQL",
+    `Learn SQL in ${courseOrder.length} short lessons that run in your browser: SELECT, joins, aggregates, window functions, query plans and trusted reporting.`,
+    "/sql",
+    SHARE.learn,
+  ),
+  practice: page(
+    "SQL practice questions",
+    `${bankQuestions.length} SQL practice questions on real business data, easy to hard. Write the query in your browser and check it straight away.`,
+    "/sql/practice",
+    SHARE.practice,
+  ),
 };
 
 export const lessonIds = (): number[] => courseOrder;
@@ -118,7 +125,7 @@ export function courseJsonLd() {
     "@type": "Course",
     name: "SQL",
     description: "Learn to query, transform and analyze data with real SQL: lessons, practice questions and projects that run in your browser.",
-    url: `${SITE_URL}${sqlLessonHref(courseOrder[0])}`,
+    url: `${SITE_URL}/sql`,
     provider: { "@type": "Organization", name: BRAND_NAME, url: SITE_URL },
     isAccessibleForFree: true,
     inLanguage: "en",

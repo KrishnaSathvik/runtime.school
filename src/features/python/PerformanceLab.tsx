@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Gauge, Play, Square, X } from "lucide-react";
 import { EXPERIMENTS, PERF_CATEGORIES, experimentById, paramLines, type PyExperiment } from "@/content/python-v2/tools/performance";
 import { mountsFor } from "@/content/python-v2/datasets";
-import { PY_COMPARE_HREF, PY_PERF_HREF } from "@/content/python-v2/paths";
+import { PY_PERF_HREF, pyCompareHref } from "@/content/python-v2/paths";
 import { SIZES, toolDataset } from "@/content/python-v2/tools/friendly";
 import { preloadMounts, preloadPython, runPython, stopPython, type PyRunResult } from "@/engine/python/client";
 import { BENCH_TIMEOUT_MS, benchProgram, formatBytes, formatSeconds, ownLines, profileProgram, readBench, stats, type BenchReport, type ProfileReport } from "@/engine/python/bench";
@@ -256,7 +256,7 @@ export function PerformanceLab() {
             )}
 
             <p className="rx-note" style={{ fontSize: 15 }}><strong>What to notice:</strong> <Inline text={e.takeaway} /></p>
-            <p className="rx-small"><Inline text={e.caveat} />{e.compare && <> · <a href={`${PY_COMPARE_HREF}?c=${e.compare}`}>See it in Compare Approaches</a></>}</p>
+            <p className="rx-small"><Inline text={e.caveat} />{e.compare && <> · <a href={pyCompareHref(e.compare)}>See it in Compare Approaches</a></>}</p>
 
             {hist.length > 0 && (
               <>

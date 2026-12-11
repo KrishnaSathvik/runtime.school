@@ -5,6 +5,8 @@
  * No "@/" imports: next.config.ts loads this file directly.
  */
 
+import sqlLessonSlugs from "../content/sql-lesson-slugs.json";
+
 /** Practice questions from the bank the SQL rebuild replaced, keyed to the question that teaches the same idea. */
 const practice: Record<string, string> = {
   "abandoned-checkout-attempts": "abandoned-checkouts",
@@ -101,8 +103,19 @@ export const retiredProjectIds = projects;
 type Redirect = { source: string; destination: string; permanent: true };
 const to = (source: string, destination: string): Redirect => ({ source, destination, permanent: true });
 
+/**
+ * Lessons used to answer at their number too (/sql/lesson/3), which Search Console reported as duplicates of the
+ * title address. Each number now moves permanently to its title address, and the old /lesson/<n> goes there directly.
+ */
+const numberedLessons = (): Redirect[] =>
+  Object.entries((sqlLessonSlugs as { byId: Record<string, string> }).byId).flatMap(([id, slug]) => [
+    to(`/sql/lesson/${id}`, `/sql/lesson/${slug}`),
+    to(`/lesson/${id}`, `/sql/lesson/${slug}`),
+  ]);
+
 export function retiredRedirects(): Redirect[] {
   return [
+    ...numberedLessons(),
     ...Object.entries(practice).map(([from, slug]) => to(`/sql/practice/${from}`, `/sql/practice/${slug}`)),
     ...practiceWithoutMatch.map((from) => to(`/sql/practice/${from}`, "/sql/practice")),
     // Project milestone and report pages were per-learner steps inside a guided project.

@@ -34,7 +34,8 @@ export const metadata: Metadata = {
     description: BRAND_DESCRIPTION,
     images: ["/og.png"],
   },
-  robots: { index: true, follow: true },
+  // No robots tag here: pages are indexable by default, and a site-wide index,follow sat beside Next's noindex on the
+  // 404 page, so a missing page sent search engines two conflicting robots tags.
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "48x48" },

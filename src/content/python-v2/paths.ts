@@ -8,3 +8,5 @@ export const PY_DATASETS_HREF = "/python/tools/datasets";
 export const PY_DBLAB_HREF = "/python/tools/database-lab";
 export const PY_PERF_HREF = "/python/tools/performance-lab";
 export const PY_COMPARE_HREF = "/python/tools/compare";
+/** One comparison's own page. The plain Compare page opens the first comparison. */
+export const pyCompareHref = (id: string) => `${PY_COMPARE_HREF}/${id}`;

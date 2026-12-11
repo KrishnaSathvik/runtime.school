@@ -34,6 +34,13 @@ const nextConfig: NextConfig = {
       { source: "/sql-syntax", destination: "/sql/syntax", permanent: true },
       { source: "/sql/query-plans", destination: "/sql/query-performance", permanent: true },
       { source: "/sql/lab/datasets", destination: "/sql/lab", permanent: true },
+      // Each Python comparison has its own page now; the old ?c= and ?concept= addresses move there.
+      ...["c", "concept"].map((key) => ({
+        source: "/python/tools/compare",
+        has: [{ type: "query" as const, key, value: "(?<id>[a-z0-9-]+)" }],
+        destination: "/python/tools/compare/:id",
+        permanent: true,
+      })),
       ...retiredRedirects(),
     ];
   },
