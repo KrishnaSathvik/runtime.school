@@ -8,6 +8,7 @@ import { BRAND_NAME, SITE_URL } from "@/platform/brand";
 import { learningDatasets } from "@/data/datasets/learning";
 import { canonicalNames, type CanonicalDatasetId } from "@/data/datasets/learning-map";
 import { sqlLessonHref } from "@/platform/sql-lesson-href";
+import { SYNTAX_CONCEPTS } from "@/content/syntax-notes";
 
 /** Search-engine metadata for the public SQL pages (/sql/…). One canonical URL per page. */
 
@@ -57,12 +58,15 @@ export const entryPages = {
 
 export const lessonIds = (): number[] => courseOrder;
 
+/** Puts the language in a title that doesn't name it, because that's what people add to a search ("… in SQL"). */
+export const withSql = (title: string) => (/\bsql\b/i.test(title) ? title : `${title} in SQL`);
+
 export function lessonMetadata(id: number): Metadata | null {
   const lesson = getLesson(id);
   if (!lesson) return null;
   const summary = lessonSummaries[id] ?? "";
   return page(
-    `${lesson.title} — ${groups[lesson.group]}`,
+    withSql(lesson.title),
     `${summary} ${groups[lesson.group]}, ${lesson.difficulty.toLowerCase()}. Read the idea, run real SQL in your browser, then solve two challenges.`.trim(),
     sqlLessonHref(id),
     SHARE.learn,
@@ -96,7 +100,6 @@ export const toolMetadata = {
   playground: page("SQL Playground", "Explore twelve real-world datasets with SQL in your browser: retail, flights, product analytics, taxis, weather, energy, payments, healthcare, IoT, logistics, developer platforms and sports. Nothing is graded.", "/sql/playground", SHARE.playground),
   lab: page("Database Lab", "Create tables, change data, test constraints, transactions, triggers, upserts and warehouse loads on a disposable copy of a real dataset. Every run starts fresh.", "/sql/lab", SHARE.lab),
   queryPerformance: page("SQL Query Performance", "Compare two ways of writing the same SQL query and read the real SQLite execution plan for each, on full datasets of 89,000 to 238,000 rows.", "/sql/query-performance", SHARE.queryPlans),
-  syntax: page("Compare SQL Syntax", "See how the same SQL concept is written in SQLite, PostgreSQL and SQL Server, with runnable SQLite examples on real datasets.", "/sql/syntax", SHARE.syntax),
   projects: page(
     "SQL Projects",
     "Apply SQL to realistic business problems. Investigate with evidence, write findings, and export a report.",
@@ -104,6 +107,23 @@ export const toolMetadata = {
     SHARE.projects,
   ),
 };
+
+export const syntaxHref = (id: string) => `/sql/syntax/${id}`;
+
+/**
+ * One Compare Syntax concept per page (/sql/syntax/<id>). The plain /sql/syntax page opens the first concept, so its
+ * canonical is that concept's own page.
+ */
+export function syntaxConceptMetadata(id?: string): Metadata | null {
+  const c = id ? SYNTAX_CONCEPTS.find((x) => x.id === id) : SYNTAX_CONCEPTS[0];
+  if (!c) return null;
+  return page(
+    `${c.title} in SQLite, PostgreSQL and SQL Server`,
+    `${c.purpose} ${c.difference}`,
+    syntaxHref(c.id),
+    SHARE.syntax,
+  );
+}
 
 /** One Playground page per canonical dataset; the plain /sql/playground page shows Retail. */
 export function playgroundDatasetMetadata(id: CanonicalDatasetId): Metadata {

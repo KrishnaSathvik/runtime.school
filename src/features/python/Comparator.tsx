@@ -142,6 +142,11 @@ export function Comparator({ id, lessons }: { id: string; lessons: Record<string
             )}
             <p className="rx-label">related comparisons</p>
             <p className="rx-prose" style={{ marginTop: 0, fontSize: 15 }}>{c.related.map((id, i) => <span key={id}>{i ? " · " : ""}<Link href={pyCompareHref(id)} scroll={false}>{comparisonById(id)!.title}</Link></span>)}</p>
+            {/* Every comparison is a plain link somewhere on every comparison page, so each one can be found without the menus. */}
+            <p className="rx-label">more in {c.category.toLowerCase()}</p>
+            <p className="rx-prose" style={{ marginTop: 0, fontSize: 15 }}>{inCat.filter((x) => x.id !== c.id).map((x, i) => <span key={x.id}>{i ? " · " : ""}<Link href={pyCompareHref(x.id)} scroll={false}>{x.title}</Link></span>)}</p>
+            <p className="rx-label">other topics</p>
+            <p className="rx-prose" style={{ marginTop: 0, fontSize: 15 }}>{COMPARE_CATEGORIES.filter((cat) => cat !== c.category && COMPARISONS.some((x) => x.category === cat)).map((cat, i) => <span key={cat}>{i ? " · " : ""}<Link href={pyCompareHref(COMPARISONS.find((x) => x.category === cat)!.id)} scroll={false}>{cat}</Link></span>)}</p>
           </article>
 
           <section className="rx-work rx-lesson-work py-stack" aria-label="Approaches">

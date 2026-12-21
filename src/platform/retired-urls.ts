@@ -27,6 +27,7 @@ const practice: Record<string, string> = {
   "covering-index-for-units": "a-covering-index-for-unit-totals",
   "days-to-deliver": "how-long-did-delivery-take",
   "days-without-orders": "days-with-no-orders",
+  "developers-who-joined-during-2024": "users-created-in-march-2025",
   "debug-distinct-credit-rank": "debug-the-second-best-win-total",
   "debug-last-window-value": "debug-each-account-s-last-posted-amount",
   "debug-month-boundary": "debug-february-flights-at-the-boundary",

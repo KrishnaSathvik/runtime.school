@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { AppShell } from "@/components/shell/AppShell";
 import { Hydration } from "@/components/providers/Hydration";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
@@ -18,7 +17,6 @@ export const metadata: Metadata = {
   description: BRAND_DESCRIPTION,
   metadataBase: new URL(SITE_URL),
   applicationName: BRAND_NAME,
-  keywords: ["learn SQL", "SQL course", "SQL practice", "SQL exercises", "SQL projects", "SQL playground", "SQLite", "learn Python", "Python course", "Python practice", "Python exercises", "Python projects", "Python playground"],
   openGraph: {
     siteName: BRAND_NAME,
     type: "website",
@@ -48,29 +46,17 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
-export default async function RootLayout({
+// The theme is set by THEME_BOOT before the first paint, so the server never reads the theme cookie: reading a cookie
+// here made every page render on each request, uncached, instead of being built once and served from the cache.
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-  const saved = cookieStore.get("rt-theme")?.value;
-  const theme = saved === "dark" || saved === "light" ? saved : undefined;
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      data-theme={theme}
-      style={
-        theme === "dark"
-          ? { colorScheme: "dark", backgroundColor: "#000000" }
-          : theme === "light"
-            ? { colorScheme: "light", backgroundColor: "#ffffff" }
-            : undefined
-      }
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
-        <meta name="theme-color" content={theme === "dark" ? "#000000" : "#ffffff"} />
+        <meta name="theme-color" content="#ffffff" />
         <script id="theme-boot">{THEME_BOOT}</script>
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`} />
         <script id="google-analytics">

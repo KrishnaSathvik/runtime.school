@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { SYNTAX_CONCEPTS } from "@/content/syntax-notes";
 import { datasetName, toolDataset } from "@/content/tools/datasets";
 import { Shell } from "../Shell";
@@ -14,14 +15,18 @@ const DIALECTS = [
   ["SQL Server", "sqlserver", "reference"],
 ] as const;
 
-/** One concept, three dialects, on a canonical dataset. The SQLite version runs for real. */
-export function Syntax() {
-  const params = useSearchParams();
+const conceptHref = (id: string) => `/sql/syntax/${id}`;
+
+/**
+ * One concept, three dialects, on a canonical dataset. The SQLite version runs for real.
+ * Each concept has its own address (/sql/syntax/<id>), so the page is in the server HTML and can be indexed.
+ */
+export function Syntax({ id }: { id: string }) {
   const router = useRouter();
-  const c = SYNTAX_CONCEPTS.find((x) => x.id === params.get("concept")) ?? SYNTAX_CONCEPTS[0];
+  const c = SYNTAX_CONCEPTS.find((x) => x.id === id) ?? SYNTAX_CONCEPTS[0];
 
   return (
-    <Shell path={[{ label: "sql" }, { label: "syntax" }, { label: c.id }]} section="tools" status={["SQL", "compare syntax", `${SYNTAX_CONCEPTS.length} concepts`, "only SQLite runs here"]}>
+    <Shell path={[{ label: "sql" }, { label: "syntax", href: conceptHref(SYNTAX_CONCEPTS[0].id) }, { label: c.id }]} section="tools" status={["SQL", "compare syntax", `${SYNTAX_CONCEPTS.length} concepts`, "only SQLite runs here"]}>
       <div className="rx-task rx-lesson">
         <div className="rx-task-split">
           <article className="rx-brief" aria-labelledby="sx-title">
@@ -32,7 +37,7 @@ export function Syntax() {
               id="sx-choice"
               label="concept"
               value={c.id}
-              onChange={(v) => router.replace(`/sql/syntax?concept=${v}`, { scroll: false })}
+              onChange={(v) => router.replace(conceptHref(v), { scroll: false })}
               options={SYNTAX_CONCEPTS.map((x) => ({ value: x.id, label: x.title }))}
             />
             <h2 id="sx-title" className="rx-task-title" style={{ marginTop: 26, fontSize: "1.5rem" }}>
@@ -56,6 +61,11 @@ export function Syntax() {
               {c.runs
                 ? `The SQLite version runs for real in the editor under the examples${c.runs === "lab" ? ", in a disposable copy" : ""}. PostgreSQL and SQL Server are shown for reference; they do not run here.`
                 : "SQLite has no direct equivalent, so nothing runs here. The three examples are for reading and comparison."}
+            </p>
+            {/* Every concept is a plain link on every concept page, so each one can be found without the menu. */}
+            <p className="rx-label">other concepts</p>
+            <p className="rx-prose" style={{ marginTop: 0, fontSize: 15 }}>
+              {SYNTAX_CONCEPTS.filter((x) => x.id !== c.id).map((x, i) => <span key={x.id}>{i ? " · " : ""}<Link href={conceptHref(x.id)} scroll={false}>{x.title}</Link></span>)}
             </p>
           </article>
           <section className="rx-work rx-lesson-work rx-stack-work" aria-label="Dialect examples">

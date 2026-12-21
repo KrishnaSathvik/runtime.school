@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { allSqlProjectStaticParams, resolveSqlProjectSlug } from "@/content/projects/paths";
+import { breadcrumbJsonLd, JsonLd } from "@/components/seo/JsonLd";
+import { allSqlProjectStaticParams, resolveSqlProjectSlug, sqlProjectHref } from "@/content/projects/paths";
 import { ProjectWorkspace } from "@/features/rt/projects/ProjectWorkspace";
 import { sqlProjectMetadata } from "@/platform/seo";
 // The project frame (overview, step bar, review) is shared with Python and PySpark and styled in p2.css.
@@ -22,5 +23,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const project = resolveSqlProjectSlug((await params).id);
   if (!project) notFound();
-  return <ProjectWorkspace key={project.id} project={project} />;
+  return (
+    <>
+      <JsonLd data={breadcrumbJsonLd([{ name: "Runtime", path: "/" }, { name: "SQL projects", path: "/sql/projects" }, { name: project.title, path: sqlProjectHref(project.id) }])} />
+      <ProjectWorkspace key={project.id} project={project} />
+    </>
+  );
 }

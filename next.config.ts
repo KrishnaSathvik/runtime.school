@@ -41,6 +41,13 @@ const nextConfig: NextConfig = {
         destination: "/python/tools/compare/:id",
         permanent: true,
       })),
+      // Each Compare Syntax concept has its own page now; the old ?concept= address moves there.
+      {
+        source: "/sql/syntax",
+        has: [{ type: "query" as const, key: "concept", value: "(?<id>[a-z0-9-]+)" }],
+        destination: "/sql/syntax/:id",
+        permanent: true,
+      },
       ...retiredRedirects(),
     ];
   },

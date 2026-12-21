@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { pyRegistry } from "@/content/python-v2/registry";
 import { PY_DBLAB_HREF, PY_PERF_HREF, PY_PLAYGROUND_HREF, pyCompareHref, pyDatasetHref, pyLessonHref, pyProjectHref, pyQuestionHref, visibleLessons, visibleProjects, visibleQuestions } from "@/content/python-v2/content";
 import { toolDataset, toolDatasets } from "@/content/python-v2/tools/friendly";
 import { COMPARISONS, comparisonById } from "@/content/python-v2/tools/compare";
@@ -9,7 +8,14 @@ import { BRAND_NAME, SITE_URL } from "@/platform/brand";
 
 /** Markdown to one plain line: no code ticks, emphasis, links or line breaks. */
 const plain = (md: string) =>
-  md.replace(/```[\s\S]*?```/g, " ").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/[`*_#>]/g, "").replace(/\s+/g, " ").trim();
+  md
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    // _emphasis_ loses its underscores; a name such as most_expensive keeps them.
+    .replace(/(^|[^\w])_([^_]+)_(?!\w)/g, "$1$2")
+    .replace(/[`*#>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 const clip = (s: string, n = 158) => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, "")}…`);
 
 type ShareCard = { url: string; width: number; height: number; alt: string };
@@ -43,24 +49,48 @@ function page(title: string, description: string, path: string, image: ShareCard
 /** A missing lesson, question, project or dataset: never indexed. */
 export const pyMissing = (title: string): Metadata => ({ title, robots: { index: false, follow: false } });
 
-const moduleTitle = (id: string) => pyRegistry.modules.find((m) => m.id === id)?.title ?? "Python";
+/** Puts the language in a title that doesn't name it, because that's what people add to a search ("… in Python"). */
+export const withPython = (title: string) => (/\bpython\b/i.test(title) ? title : `${title} in Python`);
+
+/**
+ * Search titles for the pages Google shows most (Search Console, Dec 2026), worded the way people search for them.
+ * Every other lesson uses its own title with "in Python" added.
+ */
+const LESSON_TITLES: Record<string, string> = {
+  "dict-comprehension": "Python dictionary comprehension: build a dict in one line",
+  "figures-and-axes": "Matplotlib figure and axes in Python (plt.subplots, ax.plot)",
+  "commit-or-roll-back": "Python sqlite3 transactions: commit and rollback",
+};
+const QUESTION_TITLES: Record<string, string> = {
+  "fix-the-price-ranking": "Fix a Python sort that ranks prices as text",
+};
+const PROJECT_TITLES: Record<string, string> = {
+  "travel-booking": "Travel booking simulator with SQLite",
+};
+/** Search snippets for projects whose story opens with a note about what is simulated rather than what you build. */
+const PROJECT_DESCRIPTIONS: Record<string, string> = {
+  "travel-booking":
+    "Build a travel booking simulator in Python: describe a listing, check whether a room is free, refuse stays that include a closed day, and save bookings to SQLite.",
+  "complaint-cases":
+    "Build a complaint case tracker in Python: move each case from new to assigned to closed, refuse invalid changes, and write an audit line for every close.",
+};
 
 export function pyLessonMetadata(slug: string): Metadata {
   const l = visibleLessons().find((x) => x.slug === slug);
   if (!l) return pyMissing("Lesson not found");
-  return page(`${l.title} — ${moduleTitle(l.entry.module)}`, `${l.lede} Write and run real Python in your browser, then solve two challenges.`, pyLessonHref(l.slug), SHARE.learn);
+  return page(LESSON_TITLES[l.slug] ?? withPython(l.title), `${l.lede} Write and run real Python in your browser, then solve two challenges.`, pyLessonHref(l.slug), SHARE.learn);
 }
 
 export function pyQuestionMetadata(slug: string): Metadata {
   const q = visibleQuestions().find((x) => x.slug === slug);
   if (!q) return pyMissing("Question not found");
-  return page(`${q.title} — Python practice`, `${plain(q.prompt)} ${q.difficulty[0].toUpperCase()}${q.difficulty.slice(1)} Python question. Write the code, run it in your browser and check it.`, pyQuestionHref(q.slug), SHARE.practice);
+  return page(`${QUESTION_TITLES[q.slug] ?? q.title} — Python practice`, `${plain(q.prompt)} ${q.difficulty[0].toUpperCase()}${q.difficulty.slice(1)} Python question. Write the code, run it in your browser and check it.`, pyQuestionHref(q.slug), SHARE.practice);
 }
 
 export function pyProjectMetadata(slug: string): Metadata {
   const p = visibleProjects().find((x) => x.slug === slug);
   if (!p) return pyMissing("Project not found");
-  return page(`${p.title} — Python project`, p.story, pyProjectHref(p.slug), SHARE.projects);
+  return page(`${PROJECT_TITLES[p.slug] ?? p.title} — Python project`, PROJECT_DESCRIPTIONS[p.slug] ?? p.story, pyProjectHref(p.slug), SHARE.projects);
 }
 
 /** One page per dataset; the plain Datasets page shows the first, so that's its canonical address. */
