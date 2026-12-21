@@ -2,7 +2,8 @@ import { SITE_URL } from "@/platform/brand";
 import type { MetadataRoute } from "next";
 import { projects as sqlProjects } from "@/content/projects";
 import { sqlProjectHref } from "@/content/projects/paths";
-import { lessonIds, practiceSlugs } from "@/platform/seo";
+import { lessonIds, practiceSlugs, syntaxHref } from "@/platform/seo";
+import { SYNTAX_CONCEPTS } from "@/content/syntax-notes";
 import { sqlLessonHref } from "@/platform/sql-lesson-href";
 import { TOOL_DATASETS } from "@/content/tools/datasets";
 import { pythonRunnerEnabled } from "@/platform/python-runner";
@@ -36,7 +37,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...TOOL_DATASETS.filter((id) => id !== "retail").map((id) => entry(`/sql/playground/${id}`, 0.4)),
     entry("/sql/lab", 0.5),
     entry("/sql/query-performance", 0.5),
-    entry("/sql/syntax", 0.5),
+    // /sql/syntax opens the first concept and is canonical to its page, so only the concept pages are listed.
+    ...SYNTAX_CONCEPTS.map((c) => entry(syntaxHref(c.id), 0.4)),
     ...(pythonRunnerEnabled() ? pySitemapPaths().map((p) => entry(p.path, p.priority)) : []),
   ];
 }

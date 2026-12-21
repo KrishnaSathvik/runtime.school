@@ -331,7 +331,8 @@ function openTab(saved: string | null | undefined, challengeIds: string[]): stri
   return challengeIds[0] ?? "concept";
 }
 
-export function LessonScreen({ slug }: { slug: string }) {
+/** `compare`: Compare Approaches pages that use this lesson, linked under the lesson so learners (and search engines) find them. */
+export function LessonScreen({ slug, compare = [] }: { slug: string; compare?: { title: string; href: string }[] }) {
   const ready = usePy2Ready();
   const lessons = visibleLessons();
   const i = lessons.findIndex((l) => l.slug === slug);
@@ -417,6 +418,12 @@ export function LessonScreen({ slug }: { slug: string }) {
               <>
                 <div className="p2-label">Practise this</div>
                 <ul className="p2-list">{practice.map((q) => <li key={q.id}><Link href={pyQuestionHref(q.slug)}>{q.title}</Link></li>)}</ul>
+              </>
+            )}
+            {compare.length > 0 && (
+              <>
+                <div className="p2-label">Compare approaches</div>
+                <ul className="p2-list">{compare.map((c) => <li key={c.href}><Link href={c.href}>{c.title}</Link></li>)}</ul>
               </>
             )}
           </article>

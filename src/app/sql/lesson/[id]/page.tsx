@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { breadcrumbJsonLd, JsonLd } from "@/components/seo/JsonLd";
+import { getLesson } from "@/content";
 import { Lesson } from "@/features/rt/pages/Lesson";
 import { courseJsonLd, lessonIds, lessonMetadata } from "@/platform/seo";
 import { slugForLessonId } from "@/platform/sql-slugs";
@@ -26,7 +28,8 @@ export default async function Page({ params }: Props) {
   if (sqlLessonHref(lessonId) !== `/sql/lesson/${param}`) permanentRedirect(sqlLessonHref(lessonId));
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd()) }} />
+      <JsonLd data={courseJsonLd()} />
+      <JsonLd data={breadcrumbJsonLd([{ name: "Runtime", path: "/" }, { name: "Learn SQL", path: "/sql" }, { name: getLesson(lessonId)!.title, path: sqlLessonHref(lessonId) }])} />
       <Lesson lessonId={lessonId} />
     </>
   );

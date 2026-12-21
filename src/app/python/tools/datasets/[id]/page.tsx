@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { toolDataset } from "@/content/python-v2/tools/friendly";
+import { toolDataset, toolDatasets } from "@/content/python-v2/tools/friendly";
 import { pyCourseUsage } from "@/content/python-v2/tools/usage";
 import { DatasetsScreen } from "@/features/python/Datasets";
 import { pythonRunnerEnabled } from "@/platform/python-runner";
 import { pyDatasetMetadata } from "@/platform/python-seo";
 
 type Props = { params: Promise<{ id: string }> };
+
+/** Built once at deploy time and served from the cache, rather than rendered on every visit. */
+export function generateStaticParams() {
+  return pythonRunnerEnabled() ? toolDatasets.map((d) => ({ id: d.id })) : [];
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
